@@ -3,23 +3,81 @@ import { FEATURES } from '../constants';
 
 const Features: React.FC = () => {
   return (
-    <section className="py-20 bg-cream/30">
+    <section id="experiencia" className="py-24" style={{ backgroundColor: '#E8E5D6' }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
-          <h3 className="text-3xl font-serif font-bold text-navy">O que está incluso no seu acompanhamento</h3>
+
+        {/* Header */}
+        <div className="text-center mb-16 max-w-xl mx-auto">
+          <p className="font-sans text-xs font-semibold uppercase tracking-widest mb-3"
+            style={{ color: '#7F799D' }}>
+            Sua jornada começa aqui
+          </p>
+          <h2 className="font-display font-bold leading-tight mb-5"
+            style={{ fontSize: 'clamp(1.9rem, 4vw, 3rem)', color: '#153972' }}>
+            Uma experiência{' '}
+            <em className="not-italic" style={{ color: '#7F799D' }}>premium</em>
+            {' '}do início ao fim
+          </h2>
+          <p className="font-sans text-lg leading-relaxed" style={{ color: '#5A5A6B' }}>
+            Você não está apenas comprando consultas. Está entrando em um ecossistema de suporte desenhado para o seu resultado.
+          </p>
         </div>
-        
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+        {/* Feature cards */}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {FEATURES.map((feature, index) => (
-            <div key={index} className="bg-white p-6 rounded-xl shadow-sm text-center flex flex-col items-center hover:shadow-md transition-shadow">
-              <div className="bg-cream p-4 rounded-full text-navy mb-4">
-                <feature.icon size={28} />
+            <div
+              key={index}
+              className="group bg-white rounded-3xl p-8 shadow-soft hover:shadow-card transition-all duration-300 hover:-translate-y-1 text-center flex flex-col items-center border"
+              style={{ borderColor: 'rgba(21,57,114,0.07)' }}
+              onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(197,160,89,0.35)')}
+              onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(21,57,114,0.07)')}
+            >
+              {/* Icon */}
+              <div
+                className="w-16 h-16 rounded-full flex items-center justify-center mb-6 transition-all duration-300 shadow-sm group-hover:shadow-gold"
+                style={{ backgroundColor: '#E8E5D6' }}
+                ref={el => {
+                  if (!el) return;
+                  (el as HTMLDivElement).addEventListener('mouseenter', () => {
+                    el.style.background = 'linear-gradient(135deg, #C5A059, #E3C986)';
+                  });
+                  (el as HTMLDivElement).addEventListener('mouseleave', () => {
+                    el.style.background = '#E8E5D6';
+                  });
+                }}
+              >
+                <feature.icon
+                  size={28}
+                  className="transition-colors duration-300"
+                  style={{ color: '#153972' }}
+                />
               </div>
-              <h4 className="font-bold text-navy mb-2">{feature.title}</h4>
-              <p className="text-sm text-gray-600">{feature.description}</p>
+
+              {/* Index number */}
+              <span className="font-sans text-xs font-bold uppercase tracking-widest mb-2"
+                style={{ color: 'rgba(197,160,89,0.6)' }}>
+                0{index + 1}
+              </span>
+
+              <h3 className="font-display font-bold text-xl mb-3 leading-tight"
+                style={{ color: '#153972' }}>
+                {feature.title}
+              </h3>
+
+              <p className="font-sans text-sm leading-relaxed" style={{ color: '#5A5A6B' }}>
+                {feature.description}
+              </p>
             </div>
           ))}
         </div>
+
+        {/* Bottom note */}
+        <p className="text-center font-sans text-xs mt-10 uppercase tracking-wider"
+          style={{ color: 'rgba(90,90,107,0.5)' }}>
+          Incluso em todos os acompanhamentos · Personalizado para você
+        </p>
+
       </div>
     </section>
   );

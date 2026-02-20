@@ -1,101 +1,113 @@
-import { Plan, MethodStep, FeatureItem } from './types';
-import { Smartphone, BookOpen, Activity, MessageCircle } from 'lucide-react';
+import { PainCard, MethodStep, FeatureItem } from './types';
+import {
+  Smartphone, BookOpen, Activity, MessageCircle,
+  Zap, ShieldAlert, Leaf, BatteryLow, Wheat, Flame
+} from 'lucide-react';
 
 export const WHATSAPP_NUMBER = "5511976690933";
-export const WHATSAPP_MESSAGE = "Olá, Dra. Aline! Gostaria de saber mais sobre os planos de acompanhamento nutricional.";
 
-export const PLANS: Plan[] = [
+/** Pre-composed WhatsApp message for high-intent lead — opens a warm conversation */
+export const WHATSAPP_MESSAGE =
+  "Olá, Dra. Aline! Vi seu site e gostaria de saber mais sobre o acompanhamento nutricional integrativo.";
+
+/** n8n webhook endpoint — update with your production URL after deploy */
+export const N8N_WEBHOOK_URL = "https://seu-n8n.app/webhook/lead-aline";
+
+// ─── Pain Cards (Dores do Público) ──────────────────────────────────────────
+
+export const PAIN_CARDS: PainCard[] = [
   {
-    id: 'start',
-    name: "Start Express",
-    duration: "30 dias",
-    price: 359.00,
-    features: [
-      "Plano Alimentar Personalizado",
-      "Acesso ao App exclusivo",
-      "Suporte via Chat (horário comercial)",
-      "1 Consulta Online"
-    ],
-    recommended: false
+    icon: Flame,
+    title: "Desconfortos Digestivos",
+    description:
+      "Inchaço constante, gases, síndrome do intestino irritável. Você já cansou de viver desconfortável após cada refeição.",
+    tags: ["SII", "Inchaço", "Refluxo"],
   },
   {
-    id: 'transformacao',
-    name: "Transformação",
-    duration: "60 dias",
-    price: 678.00,
-    features: [
-      "Todo o plano Start",
-      "Ajustes no plano após 30 dias",
-      "Guia 'Cozinha Saudável'",
-      "2 Consultas Online"
-    ],
-    recommended: false
+    icon: ShieldAlert,
+    title: "Doenças Autoimunes",
+    description:
+      "Hashimoto, lúpus, artrite reumatoide. A inflamação sistêmica começa no intestino — e é lá que tratamos.",
+    tags: ["Hashimoto", "Lúpus", "Inflamação"],
   },
   {
-    id: 'vitalidade',
-    name: "Protocolo Vitalidade",
-    duration: "90 dias",
-    price: 959.00,
-    features: [
-      "Todo o plano Transformação",
-      "Bioimpedância (para presencial)",
-      "Feedback quinzenal detalhado",
-      "3 Consultas com a Dra. Aline"
-    ],
-    recommended: true
+    icon: Wheat,
+    title: "Celíacos e Sensíveis",
+    description:
+      "Diagnóstico de celíacos ou sensibilidade ao glúten/lactose? Entendemos sua realidade melhor do que ninguém.",
+    tags: ["Celíacos", "Glúten", "Lactose"],
   },
   {
-    id: 'mentoria',
-    name: "Mentoria Integrativa",
-    duration: "Semestral",
-    price: 1890.00,
-    features: [
-      "Acompanhamento Premium",
-      "Ajustes ilimitados no plano",
-      "Suporte prioritário no WhatsApp",
-      "6 Consultas Mensais"
-    ],
-    recommended: false
-  }
+    icon: BatteryLow,
+    title: "Baixa Energia Crônica",
+    description:
+      "Cansaço mesmo dormindo bem, brain fog, falta de disposição. Seu intestino pode estar roubando sua vitalidade.",
+    tags: ["Fadiga", "Brain Fog", "Sono"],
+  },
 ];
+
+// ─── Method Steps (Método RESULTA) ──────────────────────────────────────────
 
 export const METHOD_STEPS: MethodStep[] = [
   {
     number: 1,
     title: "Mapeamento",
-    description: "O início da nossa jornada. Analiso seu questionário pré-consulta, histórico de peso e exames laboratoriais. Realizamos uma avaliação nutricional completa (Bioimpedância e Adipômetro) para entender seu corpo a fundo."
+    subtitle: "Conhecer a fundo",
+    description:
+      "Analisamos seu questionário pré-consulta, histórico de peso e exames laboratoriais. Avaliação nutricional completa — Bioimpedância e Adipômetro — para entender seu corpo sem achismos.",
   },
   {
     number: 2,
     title: "Intervenção",
-    description: "Trabalho conjunto para resolver suas queixas. Aqui, entrego sua prescrição personalizada de alimentos e suplementos necessários. O foco é atingir seu objetivo tratando a causa, sem radicalismos."
+    subtitle: "Agir na causa",
+    description:
+      "Trabalho conjunto para resolver suas queixas. Prescrição personalizada de alimentos e suplementos com foco em atingir seu objetivo tratando a causa real — sem radicalismos ou dietas punitivas.",
   },
   {
     number: 3,
-    title: "Manutenção",
-    description: "Fase final para garantir a sustentabilidade dos resultados. Espaçamos estrategicamente as consultas para promover sua autonomia e consolidar o novo estilo de vida até a alta nutricional."
-  }
+    title: "Sustentabilidade",
+    subtitle: "Manter para sempre",
+    description:
+      "Fase final para garantir que os resultados durem. Consolidamos o novo estilo de vida promovendo sua autonomia, até a alta nutricional. Resultados que não dependem de você para sempre.",
+  },
 ];
+
+// ─── Features (Experiência Premium) ─────────────────────────────────────────
 
 export const FEATURES: FeatureItem[] = [
   {
     icon: Smartphone,
     title: "App Exclusivo",
-    description: "Acesse seu plano, lista de compras e receitas na palma da sua mão."
+    description:
+      "Acesse seu plano alimentar, lista de compras e receitas na palma da mão. 24h por dia.",
   },
   {
     icon: BookOpen,
     title: "Guia Cozinha Saudável",
-    description: "E-book com receitas práticas para facilitar sua rotina."
+    description:
+      "E-book com receitas práticas e práticas para facilitar (e tornar prazerosa) sua rotina.",
   },
   {
     icon: Activity,
-    title: "Análise Corporal",
-    description: "Avaliação por bioimpedância (presencial) ou medidas guiadas."
+    title: "Bioimpedância",
+    description:
+      "Avaliação corporal por bioimpedância (presencial) ou medidas guiadas com protocolo clínico.",
   },
   {
     icon: MessageCircle,
-    title: "Feedback Constante",
-    description: "Acompanhamento quinzenal para ajustes e motivação."
-  }
+    title: "Feedback Quinzenal",
+    description:
+      "Acompanhamento detalhado a cada 15 dias para ajustes finos e manutenção da motivação.",
+  },
+];
+
+// ─── Pain Options for LeadModal checkbox ─────────────────────────────────────
+
+export const LEAD_PAIN_OPTIONS = [
+  "Inchaço e digestão lenta",
+  "Doença autoimune diagnosticada",
+  "Celíaco ou sensível ao glúten/lactose",
+  "Cansaço e baixa energia crônica",
+  "Emagrecimento sem resultado duradouro",
+  "Outro",
 ];

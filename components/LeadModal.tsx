@@ -1,0 +1,238 @@
+import React, { useState, useCallback } from 'react';
+import { X, Send, CheckCircle2, AlertCircle, Download, Loader } from 'lucide-react';
+import { LEAD_PAIN_OPTIONS } from '../constants';
+import { LeadFormData } from '../types';
+import { submitLeadToN8n } from '../services/leadCapture';
+
+interface LeadModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+}
+
+type FormStatus = 'idle' | 'loading' | 'success' | 'error';
+
+const initialForm: LeadFormData = { nome: '', whatsapp: '', email: '', dores: [] };
+
+const LeadModal: React.FC<LeadModalProps> = ({ isOpen, onClose }) => {
+    const [form, setForm] = useState<LeadFormData>(initialForm);
+    const [status, setStatus] = useState<FormStatus>('idle');
+    const [errorMsg, setErrorMsg] = useState('');
+
+    const handleClose = useCallback(() => {
+        if (status === 'loading') return;
+        onClose();
+        setTimeout(() => {
+            setForm(initialForm);
+            setStatus('idle');
+            setErrorMsg('');
+        }, 300);
+    }, [status, onClose]);
+
+    const toggleDor = (dor: string) => {
+        setForm((prev) => ({
+            ...prev,
+            dores: prev.dores.includes(dor)
+                ? prev.dores.filter((d) => d !== dor)
+                : [...prev.dores, dor],
+        }));
+    };
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!form.nome.trim() || !form.whatsapp.trim()) return;
+
+        setStatus('loading');
+
+        /**
+         * ROI ARCHITECTURE NOTE:
+         * This POST triggers the full n8n pipeline:
+         * 1. n8n receives: { nome, whatsapp, email, dores[], source, timestamp }
+         * 2. Python (LangChain + OpenAI) scores urgency from dores[]
+         * 3. n8n sends PDF to lead's WhatsApp + creates CRM card for secretary
+         *
+         * Result: every lead is followed up in <5 minutes with a personalized message,
+         * converting cold leads into warm consultations automatically.
+         */
+        const result = await submitLeadToN8n(form);
+
+        if (result.success) {
+            setStatus('success');
+        } else {
+            setStatus('error');
+            setErrorMsg(result.message);
+        }
+    };
+
+    if (!isOpen) return null;
+
+    return (
+        <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-charcoal/60 backdrop-blur-sm"
+            onClick={(e) => e.target === e.currentTarget && handleClose()}
+        >
+            <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden">
+
+                {/* Header */}
+                <div className="relative bg-gradient-to-br from-navy to-navy/80 p-7 text-white">
+                    <div className="flex items-start gap-4">
+                        <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center flex-shrink-0">
+                            <Download size={22} />
+                        </div>
+                        <div>
+                            <h3 className="font-display text-2xl font-bold leading-tight">
+                                Guia Gratuito: Saúde Intestinal na Prática
+                            </h3>
+                            <p className="font-sans text-sm text-cream mt-1 opacity-90">
+                                Receba no seu WhatsApp agora
+                            </p>
+                        </div>
+                    </div>
+                    <button
+                        onClick={handleClose}
+                        disabled={status === 'loading'}
+                        className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center text-white/60 hover:text-white hover:bg-white/20 rounded-full transition-colors"
+                        aria-label="Fechar"
+                    >
+                        <X size={18} />
+                    </button>
+                </div>
+
+                {/* Body */}
+                <div className="p-7">
+                    {status === 'success' ? (
+                        /* ── Success State ─────────────────────────────────────── */
+                        <div className="flex flex-col items-center text-center py-6 gap-4">
+                            <div className="w-16 h-16 rounded-full bg-sagePale flex items-center justify-center">
+                                <CheckCircle2 size={36} className="text-sage" />
+                            </div>
+                            <h4 className="font-serif text-2xl font-bold text-charcoal">Perfeito!</h4>
+                            <p className="font-sans text-muted leading-relaxed">
+                                Seu guia já está sendo enviado para o WhatsApp{' '}
+                                <strong className="text-charcoal">{form.whatsapp}</strong>.
+                                Fique atenta à mensagem da Dra. Aline!
+                            </p>
+                            <button
+                                onClick={handleClose}
+                                className="mt-2 bg-sage text-white font-sans font-semibold px-8 py-3 rounded-full hover:bg-sageDark transition-colors"
+                            >
+                                Fechar
+                            </button>
+                        </div>
+                    ) : (
+                        /* ── Form State ────────────────────────────────────────── */
+                        <form onSubmit={handleSubmit} className="space-y-5">
+                            <p className="font-sans text-sm text-muted leading-relaxed">
+                                Preencha abaixo e receba o PDF com estratégias reais para a sua saúde intestinal.
+                            </p>
+
+                            {/* Nome */}
+                            <div>
+                                <label className="block font-sans text-xs font-semibold uppercase tracking-wider text-charcoal mb-2">
+                                    Seu nome *
+                                </label>
+                                <input
+                                    type="text"
+                                    value={form.nome}
+                                    onChange={(e) => setForm({ ...form, nome: e.target.value })}
+                                    placeholder="Ana Silva"
+                                    required
+                                    className="w-full px-4 py-3 rounded-xl border border-beigeDeep bg-beige font-sans text-sm text-charcoal placeholder:text-muted/50 focus:outline-none focus:border-sage focus:ring-2 focus:ring-sage/20 transition-all"
+                                />
+                            </div>
+
+                            {/* WhatsApp */}
+                            <div>
+                                <label className="block font-sans text-xs font-semibold uppercase tracking-wider text-charcoal mb-2">
+                                    WhatsApp * <span className="text-muted font-normal normal-case">(com DDD)</span>
+                                </label>
+                                <input
+                                    type="tel"
+                                    value={form.whatsapp}
+                                    onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
+                                    placeholder="(11) 99999-9999"
+                                    required
+                                    className="w-full px-4 py-3 rounded-xl border border-beigeDeep bg-beige font-sans text-sm text-charcoal placeholder:text-muted/50 focus:outline-none focus:border-sage focus:ring-2 focus:ring-sage/20 transition-all"
+                                />
+                            </div>
+
+                            {/* Email */}
+                            <div>
+                                <label className="block font-sans text-xs font-semibold uppercase tracking-wider text-charcoal mb-2">
+                                    E-mail
+                                </label>
+                                <input
+                                    type="email"
+                                    value={form.email}
+                                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                                    placeholder="ana@email.com"
+                                    className="w-full px-4 py-3 rounded-xl border border-beigeDeep bg-beige font-sans text-sm text-charcoal placeholder:text-muted/50 focus:outline-none focus:border-sage focus:ring-2 focus:ring-sage/20 transition-all"
+                                />
+                            </div>
+
+                            {/* Pain checkboxes — used by LangChain urgency scoring */}
+                            <div>
+                                <label className="block font-sans text-xs font-semibold uppercase tracking-wider text-charcoal mb-3">
+                                    Sua principal queixa{' '}
+                                    <span className="text-muted font-normal normal-case">(selecione quantas quiser)</span>
+                                </label>
+                                {/* NOTE: These checkboxes are the key signal for the n8n → LangChain lead urgency classifier */}
+                                <div className="grid grid-cols-2 gap-2">
+                                    {LEAD_PAIN_OPTIONS.map((option) => {
+                                        const selected = form.dores.includes(option);
+                                        return (
+                                            <button
+                                                key={option}
+                                                type="button"
+                                                onClick={() => toggleDor(option)}
+                                                className={`text-left px-3 py-2.5 rounded-xl border text-xs font-sans leading-tight transition-all duration-150 ${selected
+                                                    ? 'bg-sagePale border-sage text-sageDark font-semibold'
+                                                    : 'bg-beige border-beigeDeep text-muted hover:border-sageLight hover:text-charcoal'
+                                                    }`}
+                                            >
+                                                <span className="mr-1.5">{selected ? '✓' : '○'}</span>
+                                                {option}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+
+                            {/* Error message */}
+                            {status === 'error' && (
+                                <div className="flex items-center gap-2 text-red-600 bg-red-50 rounded-xl px-4 py-3">
+                                    <AlertCircle size={16} className="flex-shrink-0" />
+                                    <p className="font-sans text-sm">{errorMsg}</p>
+                                </div>
+                            )}
+
+                            {/* Submit */}
+                            <button
+                                type="submit"
+                                disabled={status === 'loading' || !form.nome || !form.whatsapp}
+                                className="w-full flex items-center justify-center gap-3 bg-terra hover:bg-terraDark disabled:opacity-50 disabled:cursor-not-allowed text-white font-sans font-bold px-6 py-4 rounded-xl transition-all duration-200 hover:shadow-lg"
+                            >
+                                {status === 'loading' ? (
+                                    <>
+                                        <Loader size={18} className="animate-spin" />
+                                        Enviando...
+                                    </>
+                                ) : (
+                                    <>
+                                        <Send size={18} />
+                                        Quero Receber o Guia
+                                    </>
+                                )}
+                            </button>
+
+                            <p className="font-sans text-xs text-muted/60 text-center leading-relaxed">
+                                Seus dados são protegidos. Zero spam — apenas conteúdo de qualidade.
+                            </p>
+                        </form>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default LeadModal;

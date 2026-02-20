@@ -1,46 +1,135 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/jpeg" href="/Aline sublogo.jpg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dra. Aline Lima | Nutrição Integrativa</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Playfair Display (Serif/Sophisticated) & Lato (Sans/Clean) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            colors: {
-              navy: '#153972',
-              cream: '#e8e5d6',
-              softPurple: '#7f799d',
-              lightGray: '#e0e0e0',
-            },
-            fontFamily: {
-              serif: ['"Playfair Display"', 'serif'],
-              sans: ['Lato', 'sans-serif'],
-            }
-          }
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/jpeg" href="/assets/logos/sublogo-minimal.jpg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dra. Aline Lima | Nutrição Integrativa — Saúde Intestinal</title>
+  <meta name="description"
+    content="Nutricionista Integrativa pós-graduada pela USP. Especialista em saúde intestinal, doenças autoimunes e emagrecimento sem dietas restritivas. Agende sua consulta." />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap"
+    rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { DEFAULT: '#153972', dark: '#0d2555', light: '#1e4d99' },
+            purple: { DEFAULT: '#7F799D', light: '#a09abc', pale: '#f0eef6' },
+            gold: { DEFAULT: '#C5A059', light: '#E3C986', dark: '#A37A2F', pale: '#fdf8ee' },
+            beige: { DEFAULT: '#E8E5D6', light: '#E0E0E0' },
+            charcoal: '#1A1A1A',
+            muted: '#5A5A6B',
+          },
+          fontFamily: {
+            display: ['"Adam"', '"Syne"', '"Montserrat"', 'sans-serif'],
+            sans: ['"Poppins"', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 4px 24px rgba(21,57,114,0.08)',
+            card: '0 8px 40px rgba(21,57,114,0.10)',
+            gold: '0 6px 24px rgba(197,160,89,0.30)',
+            modal: '0 24px 80px rgba(21,57,114,0.22)',
+          },
+          backgroundImage: {
+            'gold-gradient': 'linear-gradient(135deg, #C5A059 0%, #E3C986 50%, #C5A059 100%)',
+            'navy-gradient': 'linear-gradient(135deg, #0d2555 0%, #153972 100%)',
+          },
         }
       }
-    </script>
-  <script type="importmap">
-{
-  "imports": {
-    "react/": "https://esm.sh/react@^19.2.4/",
-    "react": "https://esm.sh/react@^19.2.4",
-    "react-dom/": "https://esm.sh/react-dom@^19.2.4/",
-    "lucide-react": "https://esm.sh/lucide-react@^0.563.0"
-  }
-}
-</script>
+    }
+  </script>
+
+  <style>
+    /* ── Adam Font Face ──────────────────────────────────────────────────── */
+    /* Place Adam.woff2 + Adam.woff in /public/assets/fonts/ when available. */
+    @font-face {
+      font-family: 'Adam';
+      src: url('/assets/fonts/Adam.woff2') format('woff2'),
+        url('/assets/fonts/Adam.woff') format('woff');
+      font-weight: bold;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #E0E0E0;
+      color: #153972;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      font-family: 'Poppins', system-ui, sans-serif;
+    }
+
+    /* Premium Scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #E8E5D6;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(to bottom, #C5A059, #153972);
+      border-radius: 10px;
+    }
+
+    /* Selection */
+    ::selection {
+      background: #7F799D;
+      color: #fff;
+    }
+
+    /* Smooth image loads */
+    img {
+      transition: opacity 0.3s ease;
+    }
+
+    /* Gold gradient text helper */
+    .text-gold-gradient {
+      background: linear-gradient(135deg, #C5A059, #E3C986);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Gold gradient button */
+    .btn-gold {
+      background: linear-gradient(135deg, #C5A059 0%, #E3C986 50%, #C5A059 100%);
+      background-size: 200% 200%;
+      transition: background-position 0.4s ease, box-shadow 0.3s ease, transform 0.2s ease;
+    }
+
+    .btn-gold:hover {
+      background-position: right center;
+      box-shadow: 0 8px 30px rgba(197, 160, 89, 0.40);
+      transform: translateY(-1px);
+    }
+
+    /* Body scroll lock when modal open */
+    body.modal-open {
+      overflow: hidden;
+    }
+  </style>
 </head>
-  <body class="bg-gray-50 text-gray-800 antialiased">
-    <div id="root"></div>
-  </body>
+
+<body class="text-navy">
+  <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+
 </html>

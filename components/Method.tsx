@@ -1,60 +1,94 @@
 import React from 'react';
 import { METHOD_STEPS } from '../constants';
-import { Leaf } from 'lucide-react';
 
 const Method: React.FC = () => {
   return (
-    <section id="metodo" className="py-24 bg-navy text-white relative overflow-hidden">
-      {/* Background Pattern */}
-      <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(#ffffff 1px, transparent 1px)', backgroundSize: '30px 30px' }}></div>
-      
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="text-center mb-16">
-          <h2 className="text-cream font-sans font-bold uppercase tracking-wider text-sm mb-3">O Caminho para a Saúde</h2>
-          <h3 className="text-3xl md:text-5xl font-serif font-bold text-white mb-6">
-            Método RESULTA
-          </h3>
-          <p className="text-gray-300 max-w-2xl mx-auto text-lg font-light leading-relaxed">
-            Te ouvir é muito importante para mim. Por isso, desenvolvi um protocolo estruturado em 3 fases essenciais para garantir que você não apenas atinja seus objetivos, mas mantenha-os para sempre.
+    <section id="metodo" className="py-24 bg-cream overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        {/* Section Header */}
+        <div className="text-center mb-16 max-w-xl mx-auto">
+          <p className="font-sans text-xs font-semibold uppercase tracking-widest text-purple mb-3">
+            Como funciona
+          </p>
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-navy leading-tight mb-5">
+            Método <span className="text-purple">RESULTA</span>
+          </h2>
+          <p className="font-sans text-muted text-lg leading-relaxed">
+            Um protocolo estruturado em 3 fases para que você não apenas atinja seus objetivos — mas os mantenha para sempre.
           </p>
         </div>
 
-        {/* Steps Grid */}
-        <div className="grid md:grid-cols-3 gap-8 mb-20">
-          {METHOD_STEPS.map((step) => (
-            <div key={step.number} className="relative group">
-              <div className="bg-[#1f4b8f] rounded-2xl p-8 h-full border border-[#2d5ca8] transition-all duration-300 hover:-translate-y-2 hover:bg-[#26559e] hover:shadow-2xl flex flex-col">
-                <div className="absolute -top-6 left-8 bg-softPurple text-white w-12 h-12 flex items-center justify-center rounded-full text-xl font-bold shadow-lg ring-4 ring-navy font-serif">
-                  {step.number}
+        <div className="grid lg:grid-cols-12 gap-16 items-start">
+
+          {/* ── Left Image Column ────────────────────────────────────── */}
+          <div className="lg:col-span-5 order-2 lg:order-1">
+            <div className="relative group">
+              {/* Decorative background shape */}
+              <div className="absolute -bottom-6 -right-6 w-full h-full border-2 border-purple/20 rounded-3xl" />
+
+              <div className="relative rounded-3xl overflow-hidden shadow-2xl aspect-[3/4] bg-lightGray">
+                <img
+                  src="/assets/imagens/WhatsApp Image 2026-02-18 at 18.27.20.jpeg"
+                  alt="Dra. Aline Lima — Atendimento clínico"
+                  className="w-full h-full object-cover object-top transition-transform duration-700 hover:scale-105 brightness-[1.1] contrast-[1.05] saturate-[1.05]"
+                  loading="lazy"
+                />
+                {/* Bottom gradient with name */}
+                <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-navy/90 to-transparent p-7">
+                  <p className="font-display text-white text-xl font-bold">Dra. Aline Lima</p>
+                  <p className="font-sans text-cream text-[10px] uppercase tracking-widest mt-1 opacity-80">
+                    Nutricionista Integrativa
+                  </p>
                 </div>
-                <h4 className="mt-6 text-2xl font-serif font-bold text-cream mb-4">{step.title}</h4>
-                <p className="text-gray-200 leading-relaxed font-sans text-sm md:text-base flex-grow">
-                  {step.description}
-                </p>
               </div>
             </div>
-          ))}
-        </div>
+          </div>
 
-        {/* Diferencial Técnico: Saúde Intestinal */}
-        <div className="bg-cream rounded-2xl p-8 md:p-12 shadow-xl border-l-8 border-softPurple">
-          <div className="flex flex-col md:flex-row gap-8 items-start md:items-center">
-            <div className="bg-white p-4 rounded-full text-navy shadow-md shrink-0">
-               <Leaf size={40} />
-            </div>
-            <div>
-              <h4 className="text-2xl font-serif font-bold text-navy mb-3">
-                Por que focar na Saúde Intestinal?
-              </h4>
-              <p className="text-gray-700 leading-relaxed font-sans text-lg">
-                Diferente de dietas restritivas que agridem o corpo, meu acompanhamento foca na <strong>modulação intestinal</strong>. 
-                Cuidar do intestino é o segredo para acelerar o metabolismo, melhorar a imunidade e garantir absorção real de nutrientes. 
-                Tratamos a raiz da inflamação para que seu emagrecimento seja uma consequência natural da sua saúde.
+          {/* ── Timeline Steps ─────────────────────────────────────── */}
+          <div className="lg:col-span-7 space-y-0 order-1 lg:order-2">
+            {METHOD_STEPS.map((step, index) => (
+              <div key={step.number} className="relative flex gap-6 group">
+
+                {/* Connector line */}
+                {index < METHOD_STEPS.length - 1 && (
+                  <div className="absolute left-6 top-14 bottom-0 w-0.5 bg-gradient-to-b from-purple to-purple/10" />
+                )}
+
+                {/* Step number bubble */}
+                <div className="relative z-10 flex-shrink-0">
+                  <div className="w-12 h-12 rounded-full bg-white border-2 border-purple flex items-center justify-center font-display font-bold text-navy group-hover:bg-navy group-hover:text-white transition-all duration-300">
+                    {step.number}
+                  </div>
+                </div>
+
+                {/* Step content */}
+                <div className="pb-12 pt-1 transition-transform duration-300 group-hover:translate-x-2">
+                  <div className="flex items-center gap-3 mb-2">
+                    <h3 className="font-display text-xl font-bold text-navy leading-none">
+                      {step.title}
+                    </h3>
+                    <span className="font-sans text-[10px] font-bold text-purple uppercase tracking-widest bg-purple/10 px-2 py-0.5 rounded">
+                      {step.subtitle}
+                    </span>
+                  </div>
+                  <p className="font-sans text-base text-muted leading-relaxed">
+                    {step.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+
+            {/* Final focus point */}
+            <div className="mt-4 p-8 bg-white rounded-3xl border border-lightGray shadow-sm relative overflow-hidden group">
+              <div className="absolute top-0 left-0 w-1 h-full bg-gold" />
+              <p className="font-sans text-base text-navy leading-relaxed">
+                <strong className="text-navy font-bold">Por que o intestino?</strong> 70% do seu sistema imunológico e 90% da sua serotonina dependem dele. Ignorar a saúde intestinal é tentar encher um balde furado.
               </p>
             </div>
           </div>
-        </div>
 
+        </div>
       </div>
     </section>
   );
