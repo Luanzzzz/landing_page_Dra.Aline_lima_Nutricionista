@@ -34,17 +34,17 @@ const Authority: React.FC = () => {
             </div>
 
             <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight mb-8">
-              Ela viveu o problema antes de{' '}
+              Eu vivi o problema antes de{' '}
               <em className="text-gold not-italic">resolver para os outros</em>
             </h2>
 
             <div className="space-y-6 mb-12">
               <p className="font-sans text-base text-white/70 leading-relaxed">
-                Aline Lima é paciente celíaca. O diagnóstico veio acompanhado de anos de desconforto, exaustão e a frustração de não se sentir compreendida pela medicina convencional.
+                Eu sou paciente celíaca. O diagnóstico veio acompanhado de anos de desconforto, exaustão e a frustração de não me sentir compreendida pela medicina convencional.
               </p>
 
               <p className="font-sans text-base text-white/70 leading-relaxed">
-                Essa jornada pessoal a levou a abandonar caminhos genéricos e mergulhar em uma <strong className="text-white font-semibold">Nutrição com base científica</strong> profunda, focada na barreira intestinal e na resposta imune.
+                Essa jornada pessoal me levou a abandonar caminhos genéricos e mergulhar em uma <strong className="text-white font-semibold">Nutrição com base científica</strong> profunda, focada na barreira intestinal e na resposta imune.
               </p>
             </div>
 
