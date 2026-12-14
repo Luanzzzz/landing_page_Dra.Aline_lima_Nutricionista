@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { X, Send, CheckCircle2, AlertCircle, Download, Loader } from 'lucide-react';
 import { LEAD_PAIN_OPTIONS } from '../constants';
 import { LeadFormData } from '../types';
@@ -27,6 +27,21 @@ const LeadModal: React.FC<LeadModalProps> = ({ isOpen, onClose }) => {
             setErrorMsg('');
         }, 300);
     }, [status, onClose]);
+
+    useEffect(() => {
+        if (isOpen) document.body.classList.add('modal-open');
+        else document.body.classList.remove('modal-open');
+        return () => document.body.classList.remove('modal-open');
+    }, [isOpen]);
+
+    useEffect(() => {
+        if (!isOpen) return;
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') handleClose();
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [isOpen, handleClose]);
 
     const toggleDor = (dor: string) => {
         setForm((prev) => ({
@@ -69,6 +84,9 @@ const LeadModal: React.FC<LeadModalProps> = ({ isOpen, onClose }) => {
         <div
             className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-charcoal/60 backdrop-blur-sm overflow-y-auto"
             onClick={(e) => e.target === e.currentTarget && handleClose()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="lead-modal-title"
         >
             <div className="relative w-full max-w-md my-8 bg-white rounded-3xl shadow-2xl overflow-hidden">
 
@@ -79,7 +97,7 @@ const LeadModal: React.FC<LeadModalProps> = ({ isOpen, onClose }) => {
                             <Download size={22} />
                         </div>
                         <div>
-                            <h3 className="font-display text-2xl font-bold leading-tight">
+                            <h3 id="lead-modal-title" className="font-display text-2xl font-bold leading-tight">
                                 Guia Gratuito: Saúde Intestinal na Prática
                             </h3>
                             <p className="font-sans text-sm text-cream mt-1 opacity-90">
@@ -127,56 +145,62 @@ const LeadModal: React.FC<LeadModalProps> = ({ isOpen, onClose }) => {
 
                             {/* Nome */}
                             <div>
-                                <label className="block font-sans text-xs font-semibold uppercase tracking-wider text-charcoal mb-2">
+                                <label htmlFor="lead-nome" className="block font-sans text-xs font-semibold uppercase tracking-wider text-charcoal mb-2">
                                     Seu nome *
                                 </label>
                                 <input
+                                    id="lead-nome"
                                     type="text"
                                     value={form.nome}
                                     onChange={(e) => setForm({ ...form, nome: e.target.value })}
                                     placeholder="Ana Silva"
                                     required
+                                    autoComplete="name"
                                     className="w-full px-4 py-3 rounded-xl border border-beigeDeep bg-beige font-sans text-sm text-charcoal placeholder:text-muted/50 focus:outline-none focus:border-sage focus:ring-2 focus:ring-sage/20 transition-all"
                                 />
                             </div>
 
                             {/* WhatsApp */}
                             <div>
-                                <label className="block font-sans text-xs font-semibold uppercase tracking-wider text-charcoal mb-2">
+                                <label htmlFor="lead-whatsapp" className="block font-sans text-xs font-semibold uppercase tracking-wider text-charcoal mb-2">
                                     WhatsApp * <span className="text-muted font-normal normal-case">(com DDD)</span>
                                 </label>
                                 <input
+                                    id="lead-whatsapp"
                                     type="tel"
                                     value={form.whatsapp}
                                     onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
                                     placeholder="(11) 99999-9999"
                                     required
+                                    autoComplete="tel"
                                     className="w-full px-4 py-3 rounded-xl border border-beigeDeep bg-beige font-sans text-sm text-charcoal placeholder:text-muted/50 focus:outline-none focus:border-sage focus:ring-2 focus:ring-sage/20 transition-all"
                                 />
                             </div>
 
                             {/* Email */}
                             <div>
-                                <label className="block font-sans text-xs font-semibold uppercase tracking-wider text-charcoal mb-2">
+                                <label htmlFor="lead-email" className="block font-sans text-xs font-semibold uppercase tracking-wider text-charcoal mb-2">
                                     E-mail
                                 </label>
                                 <input
+                                    id="lead-email"
                                     type="email"
                                     value={form.email}
                                     onChange={(e) => setForm({ ...form, email: e.target.value })}
                                     placeholder="ana@email.com"
+                                    autoComplete="email"
                                     className="w-full px-4 py-3 rounded-xl border border-beigeDeep bg-beige font-sans text-sm text-charcoal placeholder:text-muted/50 focus:outline-none focus:border-sage focus:ring-2 focus:ring-sage/20 transition-all"
                                 />
                             </div>
 
                             {/* Pain checkboxes — used by LangChain urgency scoring */}
                             <div>
-                                <label className="block font-sans text-xs font-semibold uppercase tracking-wider text-charcoal mb-3">
+                                <p id="lead-dores" className="block font-sans text-xs font-semibold uppercase tracking-wider text-charcoal mb-3">
                                     Sua principal queixa{' '}
                                     <span className="text-muted font-normal normal-case">(selecione quantas quiser)</span>
-                                </label>
+                                </p>
                                 {/* NOTE: These checkboxes are the key signal for the n8n → LangChain lead urgency classifier */}
-                                <div className="grid grid-cols-2 gap-2">
+                                <div className="grid grid-cols-2 gap-2" role="group" aria-labelledby="lead-dores">
                                     {LEAD_PAIN_OPTIONS.map((option) => {
                                         const selected = form.dores.includes(option);
                                         return (
