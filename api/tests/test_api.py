@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import importlib
-from collections.abc import Generator
+from collections.abc import AsyncGenerator
 
 import pytest
-from httpx import ASGITransport, Client
+from httpx import ASGITransport, AsyncClient
 
 LEAD = {
     "nome": "Ana Silva",
@@ -28,7 +28,7 @@ AGENDAMENTO = {
 
 
 @pytest.fixture()
-def client(tmp_path, monkeypatch) -> Generator[Client, None, None]:
+async def client(tmp_path, monkeypatch) -> AsyncGenerator[AsyncClient, None]:
     monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "test.db"))
     monkeypatch.setenv("ALLOWED_ORIGINS", "http://test")
     monkeypatch.setenv("GUIA_URL", "https://example.com/guia.pdf")
@@ -49,18 +49,18 @@ def client(tmp_path, monkeypatch) -> Generator[Client, None, None]:
     main.reset_rate_limit()
 
     transport = ASGITransport(app=main.app)
-    with Client(transport=transport, base_url="http://test") as c:
+    async with AsyncClient(transport=transport, base_url="http://test") as c:
         yield c
 
 
-def test_health(client: Client) -> None:
-    r = client.get("/api/health")
+async def test_health(client: AsyncClient) -> None:
+    r = await client.get("/api/health")
     assert r.status_code == 200
     assert r.json()["status"] == "ok"
 
 
-def test_lead_ok_returns_guia_url(client: Client) -> None:
-    r = client.post("/api/leads", json=LEAD)
+async def test_lead_ok_returns_guia_url(client: AsyncClient) -> None:
+    r = await client.post("/api/leads", json=LEAD)
     assert r.status_code == 200
     body = r.json()
     assert body["ok"] is True
@@ -70,8 +70,8 @@ def test_lead_ok_returns_guia_url(client: Client) -> None:
     assert count_leads() == 1
 
 
-def test_agendamento_ok(client: Client) -> None:
-    r = client.post("/api/agendamentos", json=AGENDAMENTO)
+async def test_agendamento_ok(client: AsyncClient) -> None:
+    r = await client.post("/api/agendamentos", json=AGENDAMENTO)
     assert r.status_code == 200
     assert r.json()["ok"] is True
     from app.db import count_agendamentos
@@ -79,20 +79,20 @@ def test_agendamento_ok(client: Client) -> None:
     assert count_agendamentos() == 1
 
 
-def test_validation_rejects_bad_phone(client: Client) -> None:
-    r = client.post("/api/leads", json={**LEAD, "telefone": "123"})
+async def test_validation_rejects_bad_phone(client: AsyncClient) -> None:
+    r = await client.post("/api/leads", json={**LEAD, "telefone": "123"})
     assert r.status_code == 422
 
 
-def test_validation_rejects_short_name(client: Client) -> None:
-    r = client.post("/api/leads", json={**LEAD, "nome": "A"})
+async def test_validation_rejects_short_name(client: AsyncClient) -> None:
+    r = await client.post("/api/leads", json={**LEAD, "nome": "A"})
     assert r.status_code == 422
 
 
-def test_consentimento_obrigatorio(client: Client) -> None:
-    r = client.post("/api/leads", json={**LEAD, "consentimento": False})
+async def test_consentimento_obrigatorio(client: AsyncClient) -> None:
+    r = await client.post("/api/leads", json={**LEAD, "consentimento": False})
     assert r.status_code == 422
-    r2 = client.post("/api/agendamentos", json={**AGENDAMENTO, "consentimento": False})
+    r2 = await client.post("/api/agendamentos", json={**AGENDAMENTO, "consentimento": False})
     assert r2.status_code == 422
     from app.db import count_agendamentos, count_leads
 
@@ -100,21 +100,21 @@ def test_consentimento_obrigatorio(client: Client) -> None:
     assert count_agendamentos() == 0
 
 
-def test_honeypot_does_not_persist(client: Client) -> None:
-    r = client.post("/api/leads", json={**LEAD, "website": "http://spam.test"})
+async def test_honeypot_does_not_persist(client: AsyncClient) -> None:
+    r = await client.post("/api/leads", json={**LEAD, "website": "http://spam.test"})
     assert r.status_code == 200
     from app.db import count_leads
 
     assert count_leads() == 0
 
 
-def test_rate_limit(client: Client) -> None:
-    codes = [client.post("/api/leads", json=LEAD).status_code for _ in range(6)]
+async def test_rate_limit(client: AsyncClient) -> None:
+    codes = [(await client.post("/api/leads", json=LEAD)).status_code for _ in range(6)]
     assert codes[:5] == [200] * 5
     assert codes[5] == 429
 
 
-def test_smtp_failure_still_saves(client: Client, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_smtp_failure_still_saves(client: AsyncClient, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("SMTP_HOST", "smtp.invalid")
     monkeypatch.setenv("SMTP_PORT", "587")
     monkeypatch.setenv("NOTIFY_TO", "dra@example.com")
@@ -126,7 +126,7 @@ def test_smtp_failure_still_saves(client: Client, monkeypatch: pytest.MonkeyPatc
         raise OSError("smtp down")
 
     monkeypatch.setattr("app.mail.notify", boom)
-    r = client.post("/api/leads", json=LEAD)
+    r = await client.post("/api/leads", json=LEAD)
     assert r.status_code == 200
     from app.db import count_leads
 
