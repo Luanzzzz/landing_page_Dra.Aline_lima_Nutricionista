@@ -6,12 +6,12 @@ import {
 
 export const WHATSAPP_NUMBER = "5511976690933";
 
+/** TODO(Luan): substituir pelo perfil real da Dra. Aline Lima quando for informado. */
+export const INSTAGRAM_URL = "https://instagram.com";
+
 /** Pre-composed WhatsApp message for high-intent lead — opens a warm conversation */
 export const WHATSAPP_MESSAGE =
   "Olá, Dra. Aline! Vi seu site e gostaria de saber mais sobre o acompanhamento nutricional integrativo.";
-
-/** n8n webhook endpoint — update with your production URL after deploy */
-export const N8N_WEBHOOK_URL = "https://seu-n8n.app/webhook/lead-aline";
 
 // ─── Pain Cards (Dores do Público) ──────────────────────────────────────────
 
