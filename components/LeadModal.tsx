@@ -3,6 +3,7 @@ import { X, Send, CheckCircle2, AlertCircle, Download, Loader } from 'lucide-rea
 import { LEAD_PAIN_OPTIONS } from '../constants';
 import { LeadFormData } from '../types';
 import { submitLeadToN8n } from '../services/leadCapture';
+import { isValidBrPhone } from '../utils/phone';
 
 interface LeadModalProps {
     isOpen: boolean;
@@ -55,6 +56,11 @@ const LeadModal: React.FC<LeadModalProps> = ({ isOpen, onClose }) => {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!form.nome.trim() || !form.whatsapp.trim()) return;
+        if (!isValidBrPhone(form.whatsapp)) {
+            setStatus('error');
+            setErrorMsg('Informe um WhatsApp válido com DDD, por exemplo (11) 97669-0933.');
+            return;
+        }
 
         setStatus('loading');
 

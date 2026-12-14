@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { submitBooking, BookingPayload } from '../services/bookingService';
 import { WHATSAPP_NUMBER, WHATSAPP_MESSAGE } from '../constants';
+import { isValidBrPhone } from '../utils/phone';
 
 interface BookingModalProps {
     isOpen: boolean;
@@ -122,6 +123,11 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose }) => {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!selDate || !selPeriodo || !form.name || !form.phone) return;
+        if (!isValidBrPhone(form.phone)) {
+            setErrMsg('Informe um WhatsApp válido com DDD, por exemplo (11) 97669-0933.');
+            setStep('error');
+            return;
+        }
         setLoading(true);
 
         const payload: BookingPayload = {
