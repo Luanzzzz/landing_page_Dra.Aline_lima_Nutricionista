@@ -2,7 +2,7 @@ import React, { useState, useCallback, useEffect } from 'react';
 import { X, Send, CheckCircle2, AlertCircle, Download, Loader } from 'lucide-react';
 import { LEAD_PAIN_OPTIONS } from '../constants';
 import { LeadFormData } from '../types';
-import { submitLeadToN8n } from '../services/leadCapture';
+import { submitLead } from '../services/api';
 import { isValidBrPhone } from '../utils/phone';
 
 interface LeadModalProps {
@@ -12,12 +12,14 @@ interface LeadModalProps {
 
 type FormStatus = 'idle' | 'loading' | 'success' | 'error';
 
-const initialForm: LeadFormData = { nome: '', whatsapp: '', email: '', dores: [] };
+const initialForm: LeadFormData = { nome: '', whatsapp: '', email: '', dores: [], website: '' };
 
 const LeadModal: React.FC<LeadModalProps> = ({ isOpen, onClose }) => {
     const [form, setForm] = useState<LeadFormData>(initialForm);
     const [status, setStatus] = useState<FormStatus>('idle');
     const [errorMsg, setErrorMsg] = useState('');
+    const [consentimento, setConsentimento] = useState(false);
+    const [guiaUrl, setGuiaUrl] = useState<string | undefined>();
 
     const handleClose = useCallback(() => {
         if (status === 'loading') return;
@@ -26,6 +28,8 @@ const LeadModal: React.FC<LeadModalProps> = ({ isOpen, onClose }) => {
             setForm(initialForm);
             setStatus('idle');
             setErrorMsg('');
+            setConsentimento(false);
+            setGuiaUrl(undefined);
         }, 300);
     }, [status, onClose]);
 
@@ -61,22 +65,18 @@ const LeadModal: React.FC<LeadModalProps> = ({ isOpen, onClose }) => {
             setErrorMsg('Informe um WhatsApp válido com DDD, por exemplo (11) 97669-0933.');
             return;
         }
+        if (!consentimento) {
+            setStatus('error');
+            setErrorMsg('É necessário autorizar o contato para receber o guia.');
+            return;
+        }
 
         setStatus('loading');
 
-        /**
-         * ROI ARCHITECTURE NOTE:
-         * This POST triggers the full n8n pipeline:
-         * 1. n8n receives: { nome, whatsapp, email, dores[], source, timestamp }
-         * 2. Python (LangChain + OpenAI) scores urgency from dores[]
-         * 3. n8n sends PDF to lead's WhatsApp + creates CRM card for secretary
-         *
-         * Result: every lead is followed up in <5 minutes with a personalized message,
-         * converting cold leads into warm consultations automatically.
-         */
-        const result = await submitLeadToN8n(form);
+        const result = await submitLead(form);
 
         if (result.success) {
+            setGuiaUrl(result.guiaUrl);
             setStatus('success');
         } else {
             setStatus('error');
@@ -131,10 +131,19 @@ const LeadModal: React.FC<LeadModalProps> = ({ isOpen, onClose }) => {
                             </div>
                             <h4 className="font-serif text-2xl font-bold text-charcoal">Perfeito!</h4>
                             <p className="font-sans text-muted leading-relaxed">
-                                Seu guia já está sendo enviado para o WhatsApp{' '}
+                                Recebemos seus dados. A Dra. Aline entra em contato no WhatsApp{' '}
                                 <strong className="text-charcoal">{form.whatsapp}</strong>.
-                                Fique atenta à mensagem da Dra. Aline!
                             </p>
+                            {guiaUrl && (
+                                <a
+                                    href={guiaUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="font-sans font-semibold text-terra underline"
+                                >
+                                    Baixar o guia em PDF
+                                </a>
+                            )}
                             <button
                                 onClick={handleClose}
                                 className="mt-2 bg-sage text-white font-sans font-semibold px-8 py-3 rounded-full hover:bg-sageDark transition-colors"
@@ -199,13 +208,24 @@ const LeadModal: React.FC<LeadModalProps> = ({ isOpen, onClose }) => {
                                 />
                             </div>
 
-                            {/* Pain checkboxes — used by LangChain urgency scoring */}
+                            <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+                                <label htmlFor="lead-website">Website</label>
+                                <input
+                                    id="lead-website"
+                                    type="text"
+                                    tabIndex={-1}
+                                    autoComplete="off"
+                                    value={form.website}
+                                    onChange={(e) => setForm({ ...form, website: e.target.value })}
+                                />
+                            </div>
+
+                            {/* Pain checkboxes */}
                             <div>
                                 <p id="lead-dores" className="block font-sans text-xs font-semibold uppercase tracking-wider text-charcoal mb-3">
                                     Sua principal queixa{' '}
                                     <span className="text-muted font-normal normal-case">(selecione quantas quiser)</span>
                                 </p>
-                                {/* NOTE: These checkboxes are the key signal for the n8n → LangChain lead urgency classifier */}
                                 <div className="grid grid-cols-2 gap-2" role="group" aria-labelledby="lead-dores">
                                     {LEAD_PAIN_OPTIONS.map((option) => {
                                         const selected = form.dores.includes(option);
@@ -227,7 +247,17 @@ const LeadModal: React.FC<LeadModalProps> = ({ isOpen, onClose }) => {
                                 </div>
                             </div>
 
-                            {/* Error message */}
+                            <label htmlFor="lead-consentimento" className="flex items-start gap-2 font-sans text-xs text-muted leading-relaxed cursor-pointer">
+                                <input
+                                    id="lead-consentimento"
+                                    type="checkbox"
+                                    checked={consentimento}
+                                    onChange={(e) => setConsentimento(e.target.checked)}
+                                    className="mt-0.5"
+                                />
+                                Autorizo o contato da Dra. Aline Lima por WhatsApp e e-mail para enviar o guia e informações da consulta. *
+                            </label>
+
                             {status === 'error' && (
                                 <div className="flex items-center gap-2 text-red-600 bg-red-50 rounded-xl px-4 py-3">
                                     <AlertCircle size={16} className="flex-shrink-0" />
@@ -238,7 +268,7 @@ const LeadModal: React.FC<LeadModalProps> = ({ isOpen, onClose }) => {
                             {/* Submit */}
                             <button
                                 type="submit"
-                                disabled={status === 'loading' || !form.nome || !form.whatsapp}
+                                disabled={status === 'loading' || !form.nome || !form.whatsapp || !consentimento}
                                 className="w-full flex items-center justify-center gap-3 bg-terra hover:bg-terraDark disabled:opacity-50 disabled:cursor-not-allowed text-white font-sans font-bold px-6 py-4 rounded-xl transition-all duration-200 hover:shadow-lg"
                             >
                                 {status === 'loading' ? (

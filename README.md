@@ -1,20 +1,22 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Dra. Aline Lima — Nutrição Integrativa
 
-# Run and deploy your AI Studio app
+Landing page (Vite + React) e API FastAPI para leads e solicitações de consulta.
 
-This contains everything you need to run your app locally.
+## Front
 
-View your app in AI Studio: https://ai.studio/apps/drive/1Nztn6rJ5GYjkExNLcxbigjWsZqILH9Vy
+```bash
+npm ci
+cp .env.example .env.local   # opcional: VITE_API_URL
+npm run dev
+```
 
-## Run Locally
+Sem `VITE_API_URL`, os formulários abrem o WhatsApp `5511976690933` com a mensagem preenchida.
 
-**Prerequisites:**  Node.js
+```bash
+npm run typecheck
+npm run build
+```
 
+## API
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+Ver `api/README.md` (Docker na VPS, nginx e certbot). Não coloque senhas SMTP no repositório.

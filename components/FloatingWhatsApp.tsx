@@ -1,7 +1,6 @@
 import React from 'react';
 import { MessageCircle } from 'lucide-react';
 import { WHATSAPP_NUMBER, WHATSAPP_MESSAGE } from '../constants';
-import { trackWhatsAppLead } from '../services/bookingService';
 
 /**
  * FloatingWhatsApp
@@ -10,12 +9,11 @@ import { trackWhatsAppLead } from '../services/bookingService';
  *   - Evitar o verde WhatsApp padrão (#25D366) — gera dissonância com
  *     a identidade premium. Usamos o Navy com gradiente gold para consistência.
  *   - Botão flutuante posicionado para não sobrepor CtaFinal em desktop.
- *   - trackWhatsAppLead() dispara o Webhook 2 (n8n) sem travar o redirect.
+ *   - Abre o WhatsApp imediatamente, sem tracking de webhook.
  * ─────────────────────────────────────────────────────────────────
  */
 const FloatingWhatsApp: React.FC = () => {
   const handleClick = () => {
-    trackWhatsAppLead(); // Webhook 2 — fire & forget
     window.open(
       `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`,
       '_blank'

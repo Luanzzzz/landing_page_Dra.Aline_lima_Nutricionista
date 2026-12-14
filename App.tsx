@@ -17,16 +17,14 @@ import BookingModal from './components/BookingModal';
  * ARQUITETURA DE CONVERSÃO DUAL-BOOKING:
  * ──────────────────────────────────────────────────────────────────
  * FUNIL PRIMÁRIO (Alta intenção → Gold CTA):
- *   Hero/CtaFinal → [Agendar Consulta] → BookingModal → n8n Webhook 1
- *   n8n: bloqueia slot no Google Calendar + dispara link de pagamento
+ *   Hero/CtaFinal → [Agendar Consulta] → BookingModal → POST /api/agendamentos
  *
  * FUNIL SECUNDÁRIO (Baixa/média intenção → Ghost CTA):
  *   Hero/CtaFinal → [Tirar Dúvidas no WhatsApp] → redirect imediato
- *   n8n Webhook 2 (fire & forget): regista lead no CRM + notifica secretária
  *
  * FUNIL DE CAPTURA FRIA (topo de funil → Lead Modal):
- *   Hero → [Baixar Guia Gratuito] → LeadModal → n8n Webhook lead magnet
- *   n8n: entrega PDF via WhatsApp + LangChain urgency scoring
+ *   Hero → [Baixar Guia Gratuito] → LeadModal → POST /api/leads
+ *   Sem VITE_API_URL, os formulários abrem o WhatsApp com a mensagem preenchida.
  * ──────────────────────────────────────────────────────────────────
  *
  * Ordem das seções (PSY framework - Problem-Solution-Yes):

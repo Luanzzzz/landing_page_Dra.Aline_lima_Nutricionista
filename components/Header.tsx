@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Menu, X, CalendarCheck, MessageCircle } from 'lucide-react';
 import { WHATSAPP_NUMBER, WHATSAPP_MESSAGE } from '../constants';
-import { trackWhatsAppLead } from '../services/bookingService';
 
 interface HeaderProps {
   onOpenLeadModal: () => void;
@@ -19,7 +18,6 @@ const Header: React.FC<HeaderProps> = ({ onOpenLeadModal: _onOpenLeadModal, onOp
   }, []);
 
   const handleWhatsApp = () => {
-    trackWhatsAppLead();
     window.open(
       `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`,
       '_blank'

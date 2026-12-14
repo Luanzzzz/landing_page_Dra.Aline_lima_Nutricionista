@@ -3,7 +3,7 @@ import {
     X, ChevronLeft, ChevronRight, CheckCircle2,
     Loader, CalendarCheck, MessageCircle, User, Phone, Mail, Sun, Sunset
 } from 'lucide-react';
-import { submitBooking, BookingPayload } from '../services/bookingService';
+import { submitBooking, BookingPayload } from '../services/api';
 import { WHATSAPP_NUMBER, WHATSAPP_MESSAGE } from '../constants';
 import { isValidBrPhone } from '../utils/phone';
 
@@ -71,7 +71,8 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose }) => {
     const [selPeriodo, setSelPeriodo] = useState<Periodo | null>(null);
     const [loading, setLoading] = useState(false);
     const [errMsg, setErrMsg] = useState('');
-    const [form, setForm] = useState({ name: '', phone: '', email: '', observacao: '' });
+    const [form, setForm] = useState({ name: '', phone: '', email: '', observacao: '', website: '' });
+    const [consentimento, setConsentimento] = useState(false);
 
     useEffect(() => {
         if (isOpen) document.body.classList.add('modal-open');
@@ -84,7 +85,9 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose }) => {
         onClose();
         setTimeout(() => {
             setStep('calendar'); setSelDate(null); setSelPeriodo(null);
-            setForm({ name: '', phone: '', email: '', observacao: '' }); setErrMsg('');
+            setForm({ name: '', phone: '', email: '', observacao: '', website: '' });
+            setConsentimento(false);
+            setErrMsg('');
         }, 300);
     }, [loading, onClose]);
 
@@ -128,6 +131,11 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose }) => {
             setStep('error');
             return;
         }
+        if (!consentimento) {
+            setErrMsg('É necessário autorizar o contato para enviar a solicitação.');
+            setStep('error');
+            return;
+        }
         setLoading(true);
 
         const payload: BookingPayload = {
@@ -137,6 +145,8 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose }) => {
             date: toLocalISODate(selDate),
             periodo: selPeriodo,
             observacao: form.observacao || undefined,
+            consentimento,
+            website: form.website,
         };
 
         const result = await submitBooking(payload);
@@ -394,6 +404,18 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose }) => {
                                 />
                             </div>
 
+                            <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+                                <label htmlFor="booking-website">Website</label>
+                                <input
+                                    id="booking-website"
+                                    type="text"
+                                    tabIndex={-1}
+                                    autoComplete="off"
+                                    value={form.website}
+                                    onChange={e => setForm(f => ({ ...f, website: e.target.value }))}
+                                />
+                            </div>
+
                             <div>
                                 <label htmlFor="booking-obs" className="sr-only">Observação</label>
                                 <textarea
@@ -406,9 +428,20 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose }) => {
                                 />
                             </div>
 
+                            <label htmlFor="booking-consentimento" className="flex items-start gap-2 font-sans text-xs text-muted leading-relaxed cursor-pointer">
+                                <input
+                                    id="booking-consentimento"
+                                    type="checkbox"
+                                    checked={consentimento}
+                                    onChange={e => setConsentimento(e.target.checked)}
+                                    className="mt-0.5"
+                                />
+                                Autorizo o contato da Dra. Aline Lima por WhatsApp e e-mail para confirmar esta solicitação. *
+                            </label>
+
                             <button
                                 type="submit"
-                                disabled={loading || !form.name || !form.phone}
+                                disabled={loading || !form.name || !form.phone || !consentimento}
                                 className="w-full btn-gold disabled:opacity-50 disabled:cursor-not-allowed text-white font-sans font-bold text-base py-4 rounded-xl flex items-center justify-center gap-3 shadow-gold"
                             >
                                 {loading
