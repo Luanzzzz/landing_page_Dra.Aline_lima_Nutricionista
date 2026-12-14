@@ -36,8 +36,9 @@ export interface BookingPayload {
     name: string;
     phone: string;
     email?: string;
-    date: string; // ISO date: "2026-03-15"
-    time: string; // "10:00"
+    date: string; // data local YYYY-MM-DD
+    periodo: 'manha' | 'tarde';
+    observacao?: string;
 }
 
 export interface WebhookResult {
@@ -75,7 +76,7 @@ export async function submitBooking(payload: BookingPayload): Promise<WebhookRes
 
         return {
             success: true,
-            message: 'Agendamento confirmado! Você receberá o link de pagamento no WhatsApp em instantes.',
+            message: 'Solicitação enviada, a Dra. vai confirmar pelo WhatsApp.',
         };
     } catch {
         return {
