@@ -20,11 +20,12 @@ export interface PainCard {
   tags: string[];
 }
 
-/** Data sent to the n8n webhook for lead classification */
 export interface LeadFormData {
   nome: string;
   whatsapp: string;
   email: string;
-  /** Pain checkboxes selected by the user — used by the n8n → LangChain workflow to score urgency */
+  /** Queixas selecionadas — enviadas como `queixa` na API. */
   dores: string[];
+  /** Campo honeypot; deve permanecer vazio. */
+  website: string;
 }

@@ -1,7 +1,6 @@
 import React from 'react';
 import { CalendarCheck, MessageCircle, Download, Clock, Star, ShieldCheck } from 'lucide-react';
 import { WHATSAPP_NUMBER, WHATSAPP_MESSAGE } from '../constants';
-import { trackWhatsAppLead } from '../services/bookingService';
 
 interface CtaFinalProps {
     onOpenLeadModal: () => void;
@@ -10,7 +9,6 @@ interface CtaFinalProps {
 
 const CtaFinal: React.FC<CtaFinalProps> = ({ onOpenLeadModal, onOpenBookingModal }) => {
     const handleWhatsApp = () => {
-        trackWhatsAppLead(); // Webhook 2 — fire & forget
         window.open(
             `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`,
             '_blank'

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Instagram, MessageCircle } from 'lucide-react';
-import { WHATSAPP_NUMBER, WHATSAPP_MESSAGE } from '../constants';
+import { WHATSAPP_NUMBER, WHATSAPP_MESSAGE, INSTAGRAM_URL } from '../constants';
 
 const Footer: React.FC = () => {
   const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
@@ -46,7 +46,7 @@ const Footer: React.FC = () => {
           {/* Social */}
           <div className="flex items-center gap-3">
             <a
-              href="https://instagram.com"
+              href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Instagram da Dra. Aline Lima"

@@ -1,7 +1,6 @@
 import React from 'react';
 import { CalendarCheck, MessageCircle, Download, Award, Users, Star } from 'lucide-react';
 import { WHATSAPP_NUMBER, WHATSAPP_MESSAGE } from '../constants';
-import { trackWhatsAppLead } from '../services/bookingService';
 
 interface HeroProps {
   onOpenLeadModal: () => void;
@@ -10,7 +9,6 @@ interface HeroProps {
 
 const Hero: React.FC<HeroProps> = ({ onOpenLeadModal, onOpenBookingModal }) => {
   const handleWhatsApp = () => {
-    trackWhatsAppLead(); // Webhook 2 — fire & forget, zero friction
     window.open(
       `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`,
       '_blank'
@@ -69,11 +67,11 @@ const Hero: React.FC<HeroProps> = ({ onOpenLeadModal, onOpenBookingModal }) => {
             {/*
              * DUAL CTA — Estratégia de Dual-Booking:
              * ─────────────────────────────────────────────────────
-             * Primário (Gold): alta intenção → abre BookingModal → n8n Webhook 1
-             *   Usuária pronta para agendar: menor caminho possível até conversão.
+             * Primário (Gold): alta intenção → abre BookingModal → API Python
+             *   Usuária pronta para solicitar horário: menor caminho possível.
              *
-             * Secundário (Outline Navy): média intenção → WhatsApp → n8n Webhook 2
-             *   Usuária com dúvidas: zero atrito, redirect imediato + lead tracked.
+             * Secundário (Outline Navy): média intenção → WhatsApp
+             *   Usuária com dúvidas: zero atrito, redirect imediato.
              * ─────────────────────────────────────────────────────
              */}
             <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-10">

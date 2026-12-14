@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Menu, X, CalendarCheck, MessageCircle } from 'lucide-react';
 import { WHATSAPP_NUMBER, WHATSAPP_MESSAGE } from '../constants';
-import { trackWhatsAppLead } from '../services/bookingService';
 
 interface HeaderProps {
   onOpenLeadModal: () => void;
@@ -19,7 +18,6 @@ const Header: React.FC<HeaderProps> = ({ onOpenLeadModal: _onOpenLeadModal, onOp
   }, []);
 
   const handleWhatsApp = () => {
-    trackWhatsAppLead();
     window.open(
       `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`,
       '_blank'
@@ -64,7 +62,7 @@ const Header: React.FC<HeaderProps> = ({ onOpenLeadModal: _onOpenLeadModal, onOp
           </a>
 
           {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-8">
+          <nav className="hidden md:flex items-center gap-8" aria-label="Menu principal">
             {navLinks.map(link => (
               <a
                 key={link.name}
@@ -114,6 +112,8 @@ const Header: React.FC<HeaderProps> = ({ onOpenLeadModal: _onOpenLeadModal, onOp
             className="md:hidden p-2 rounded-lg transition-colors"
             style={{ color: '#153972' }}
             aria-label="Menu"
+            aria-expanded={isMobileOpen}
+            aria-controls="mobile-menu"
           >
             {isMobileOpen ? <X size={26} /> : <Menu size={26} />}
           </button>
@@ -122,7 +122,9 @@ const Header: React.FC<HeaderProps> = ({ onOpenLeadModal: _onOpenLeadModal, onOp
 
       {/* Mobile drawer */}
       {isMobileOpen && (
-        <div className="md:hidden absolute w-full border-t shadow-card"
+        <div
+          id="mobile-menu"
+          className="md:hidden absolute w-full border-t shadow-card"
           style={{ backgroundColor: '#E8E5D6', borderColor: 'rgba(21,57,114,0.08)' }}>
           <div className="max-w-7xl mx-auto px-4 pt-4 pb-6 space-y-1">
             {navLinks.map(link => (
