@@ -67,10 +67,10 @@ const LeadModal: React.FC<LeadModalProps> = ({ isOpen, onClose }) => {
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-charcoal/60 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-charcoal/60 backdrop-blur-sm overflow-y-auto"
             onClick={(e) => e.target === e.currentTarget && handleClose()}
         >
-            <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden">
+            <div className="relative w-full max-w-md my-8 bg-white rounded-3xl shadow-2xl overflow-hidden">
 
                 {/* Header */}
                 <div className="relative bg-gradient-to-br from-navy to-navy/80 p-7 text-white">
